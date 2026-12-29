@@ -16,6 +16,7 @@ import io.github.sashirestela.slimvalidator.constraints.ObjectType;
 import io.github.sashirestela.slimvalidator.constraints.ObjectType.Schema;
 import io.github.sashirestela.slimvalidator.constraints.Range;
 import io.github.sashirestela.slimvalidator.constraints.Required;
+import io.github.sashirestela.slimvalidator.constraints.RequiredIfNull;
 import io.github.sashirestela.slimvalidator.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -121,6 +122,7 @@ public abstract class Input {
         @ToString
         @JsonInclude(Include.NON_EMPTY)
         @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+        @RequiredIfNull(fields = "imageUrl", dependsOn = "fileId")
         public static class ImageInputContent extends Content {
 
             @Required
@@ -128,7 +130,6 @@ public abstract class Input {
 
             private String fileId;
 
-            @Required
             private String imageUrl;
 
             @Builder
@@ -141,6 +142,15 @@ public abstract class Input {
 
             public static ImageInputContent of(String imageUrl) {
                 return ImageInputContent.builder().imageUrl(imageUrl).detail(ImageDetail.AUTO).build();
+            }
+
+            // Validation and serialization must agree on whether an image source is present.
+            public String getFileId() {
+                return fileId != null && fileId.isBlank() ? null : fileId;
+            }
+
+            public String getImageUrl() {
+                return imageUrl != null && imageUrl.isBlank() ? null : imageUrl;
             }
 
         }
